@@ -60,24 +60,18 @@ nav.tabs button .n{font-size:10.5px;font-weight:700;color:var(--gris_palier);
 nav.tabs button:hover{background:var(--lavande);color:var(--encre)}
 nav.tabs button[aria-selected="true"]{background:var(--violet);color:#fff}
 nav.tabs button[aria-selected="true"] .n{color:rgba(255,255,255,.62)}
-/* chaque thème est un menu ; le thème ouvert porte le nom de l'onglet ouvert */
+/* la barre ne porte que les thèmes : le nom des onglets n'apparaît qu'au clic */
 nav.tabs .in{overflow:visible;gap:4px}
-.gl2{display:block;font-size:9.5px;font-weight:700;letter-spacing:.07em;
-  text-transform:uppercase;color:var(--gris_palier);line-height:1.3}
 nav.tabs .menu{position:relative;flex:0 0 auto}
-nav.tabs .chef,nav.tabs button.seul{display:flex;flex-direction:column;align-items:flex-start;
-  gap:2px;border:0;background:none;cursor:pointer;border-radius:999px;
-  padding:8px 18px;font:600 13px/1.25 var(--font);color:var(--encre);
+nav.tabs .chef{position:relative;display:flex;align-items:center;border:0;
+  background:none;cursor:pointer;border-radius:999px;
+  padding:11px 34px 11px 18px;font:600 13px/1 var(--font);color:var(--encre);
   white-space:nowrap;transition:background .18s,color .18s}
-nav.tabs .chef{position:relative;padding-right:34px}
 nav.tabs .chef svg{position:absolute;right:16px;top:50%;margin-top:-3px;
   color:var(--gris_palier);transition:transform .18s}
 nav.tabs .chef[aria-expanded="true"] svg{transform:rotate(180deg)}
-nav.tabs .chef:hover,nav.tabs button.seul:hover{background:var(--lavande)}
-nav.tabs .menu.ici .chef,nav.tabs button.seul[aria-selected="true"]{
-  background:var(--violet);color:#fff}
-nav.tabs .menu.ici .gl2,nav.tabs button.seul[aria-selected="true"] .gl2{
-  color:rgba(255,255,255,.66)}
+nav.tabs .chef:hover{background:var(--lavande)}
+nav.tabs .menu.ici .chef{background:var(--violet);color:#fff}
 nav.tabs .menu.ici .chef svg{color:rgba(255,255,255,.7)}
 nav.tabs .liste{display:none;position:absolute;top:calc(100% + 8px);left:0;z-index:50;
   min-width:190px;background:var(--carte);box-shadow:var(--ombre_haute);
@@ -411,8 +405,9 @@ td.moi,th.moi{color:var(--violet);font-weight:700}
 <script>
 /* La lecture suit quatre temps : ce que ça donne, pourquoi, ce qu'on en tire,
    ce qu'on fait. Le périmètre est à part, ce n'est pas la même expérience. */
-const GROUPES=[['resultat','Le résultat'],['explication','Les explications'],
-  ['insight','Les insights'],['solution','Les solutions'],['methode','La méthode']];
+const GROUPES=[['insight','Les insights'],['resultat','Le résultat'],
+  ['explication','Les explications'],['solution','Les solutions'],
+  ['methode','La méthode']];
 const ONGLETS=[
   ['score','Score','resultat'],
   ['presence','Présence','explication'],
@@ -1303,20 +1298,14 @@ function animerScore(){
   requestAnimationFrame(pas);
 }
 function amorcer(){
-  /* Un menu par thème. Un thème qui ne porte qu'un onglet est un bouton direct,
-     ouvrir un menu pour un seul choix n'apprend rien. */
+  /* Un menu par thème, tous bâtis pareil. La barre ne montre que les thèmes :
+     le nom des onglets ne se lit qu'une fois le menu ouvert. */
   document.getElementById('tabs').innerHTML=GROUPES.map(([g,nom])=>{
     const l=ONGLETS.filter(o=>o[2]===g);
-    if(l.length===1)
-      return `<button type="button" role="tab" class="seul" data-p="${l[0][0]}"
-        data-g="${g}" aria-selected="${l[0][0]===actif}"
-        onclick="ouvrir('${l[0][0]}',true)">
-        <span class="gl2">${esc(nom)}</span><span>${esc(l[0][1])}</span></button>`;
     return `<div class="menu" data-g="${g}">
       <button type="button" class="chef" aria-expanded="false"
         aria-haspopup="true" onclick="menu(this)">
-        <span class="gl2">${esc(nom)}</span>
-        <span class="quoi">${esc(l[0][1])}</span>
+        <span>${esc(nom)}</span>
         <svg viewBox="0 0 10 6" width="9" height="6" aria-hidden="true"><path
           d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"
           stroke-linecap="round"/></svg></button>
@@ -1340,18 +1329,14 @@ function menu(b){
   b.setAttribute('aria-expanded',!o);
 }
 function majMenus(){
-  /* Le menu du thème ouvert porte le nom de l'onglet ouvert : on sait où on est
-     sans déplier. */
+  /* Le thème ouvert se teinte ; le nom de l'onglet ouvert se lit dans la
+     pastille de tête et dans le menu déplié. */
   document.querySelectorAll('.menu').forEach(m=>{
     const g=m.dataset.g, l=ONGLETS.filter(o=>o[2]===g);
-    const ici=l.find(o=>o[0]===actif);
-    m.classList.toggle('ici',!!ici);
-    m.querySelector('.quoi').textContent=ici?ici[1]:l[0][1];
+    m.classList.toggle('ici',l.some(o=>o[0]===actif));
     m.querySelectorAll('.liste button').forEach(b=>
       b.setAttribute('aria-selected',b.dataset.p===actif));
   });
-  document.querySelectorAll('button.seul').forEach(b=>
-    b.setAttribute('aria-selected',b.dataset.p===actif));
 }
 function demarrer(){
   document.getElementById('chapeauOuv').textContent=`${D.secteur} · ${D.date}. ${D.chapeau}`;
